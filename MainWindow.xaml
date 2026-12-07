@@ -1,0 +1,392 @@
+<Window x:Class="FicheroStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fichero Studio"
+        Height="780"
+        Width="1180"
+        MinHeight="650"
+        MinWidth="950"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F5F8"
+        Foreground="#182230"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#F3F5F8"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#E2E8F0"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#64748B"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
+        <SolidColorBrush x:Key="DarkBrush" Color="#172033"/>
+
+        <Style x:Key="PanelStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18"/>
+        </Style>
+
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#E8EEF7"/>
+            <Setter Property="Foreground" Value="#26364D"/>
+        </Style>
+
+        <Style x:Key="DangerButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="#FEECEC"/>
+            <Setter Property="Foreground" Value="#B42318"/>
+        </Style>
+
+        <Style TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
+                    Value="Disabled"/>
+        </Style>
+
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Margin" Value="0,0,0,1"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="#93C5FD"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="#EFF6FF"/>
+                                <Setter TargetName="ItemBorder"
+                                        Property="BorderThickness"
+                                        Value="1"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="#F1F5F9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+
+        <Grid Grid.Row="0" Margin="0,0,0,22">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <TextBlock Text="Fichero Studio"
+                           FontSize="29"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource DarkBrush}"/>
+
+                <TextBlock Text="Native Windows printer companion · Crafts &amp; Co 4777"
+                           FontSize="13"
+                           Foreground="{StaticResource MutedBrush}"
+                           Margin="0,5,0,0"/>
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Background="#E8F1FF"
+                    CornerRadius="6"
+                    Padding="12,7"
+                    VerticalAlignment="Center">
+                <TextBlock Text="BLE DIAGNOSTICS BUILD"
+                           FontSize="10"
+                           FontWeight="Bold"
+                           Foreground="#1D4ED8"/>
+            </Border>
+        </Grid>
+
+        <!-- CONNECTION PANEL -->
+
+        <Border Grid.Row="1"
+                Style="{StaticResource PanelStyle}"
+                Margin="0,0,0,18">
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="Printer connection"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock x:Name="ConnectionText"
+                                   Text="Not connected"
+                                   FontSize="12"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   Margin="0,5,0,0"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="1"
+                            Background="#F1F5F9"
+                            CornerRadius="6"
+                            Padding="10,6"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="CRAFTS &amp; CO · 4777"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="#475569"/>
+                    </Border>
+                </Grid>
+
+                <WrapPanel Grid.Row="1">
+
+                    <Button x:Name="ScanButton"
+                            Content="Scan devices"
+                            Click="ScanButton_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+
+                    <Button x:Name="ConnectButton"
+                            Content="Connect"
+                            Click="ConnectButton_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+
+                    <Button x:Name="DisconnectButton"
+                            Content="Disconnect"
+                            Click="DisconnectButton_Click"
+                            Style="{StaticResource DangerButtonStyle}"/>
+
+                    <Button x:Name="FeedTestButton"
+                            Content="Paper feed test"
+                            Click="FeedTestButton_Click"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+
+                    <Button x:Name="ImagePrintTestButton"
+                            Content="Print image test"
+                            Click="ImagePrintTestButton_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- MAIN CONTENT -->
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.85*"/>
+                <ColumnDefinition Width="1.5*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- DEVICE LIST -->
+
+            <Border Grid.Column="0"
+                    Style="{StaticResource PanelStyle}"
+                    Padding="12"
+                    Margin="0,0,9,0">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                        <TextBlock Text="Available devices"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"/>
+
+                        <TextBlock Text="Select your printer from the list."
+                                   FontSize="11"
+                                   Foreground="{StaticResource MutedBrush}"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <ListBox x:Name="DevicesList"
+                             Grid.Row="1"
+                             SelectionMode="Single"
+                             SelectionChanged="DevicesList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding Name}"
+                                               FontWeight="SemiBold"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding AddressText}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               Margin="0,0,8,0"
+                                               VerticalAlignment="Center"/>
+
+                                    <TextBlock Grid.Column="2"
+                                               Text="{Binding Rssi, StringFormat='{}{0} dBm'}"
+                                               FontSize="10"
+                                               Foreground="{StaticResource MutedBrush}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!-- DIAGNOSTICS LOG -->
+
+            <Border Grid.Column="1"
+                    Style="{StaticResource PanelStyle}"
+                    Margin="9,0,0,0">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel>
+                            <TextBlock Text="Diagnostics"
+                                       FontSize="16"
+                                       FontWeight="SemiBold"/>
+
+                            <TextBlock Text="Bluetooth events and printer communication"
+                                       FontSize="12"
+                                       Foreground="{StaticResource MutedBrush}"
+                                       Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <Border Grid.Column="1"
+                                Background="#F1F5F9"
+                                CornerRadius="5"
+                                Padding="9,5"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="LIVE LOG"
+                                       FontSize="10"
+                                       FontWeight="Bold"
+                                       Foreground="#475569"/>
+                        </Border>
+                    </Grid>
+
+                    <TextBox x:Name="LogBox"
+                             Grid.Row="1"
+                             IsReadOnly="True"
+                             AcceptsReturn="True"
+                             TextWrapping="NoWrap"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             Background="#111827"
+                             Foreground="#D1FAE5"
+                             BorderThickness="0"
+                             Padding="12"
+                             FontFamily="Consolas"
+                             FontSize="11"
+                             CaretBrush="White"
+                             IsUndoEnabled="False"/>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- FOOTER -->
+
+        <Grid Grid.Row="3" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="Phase 2: BLE diagnostics + raster image printing."
+                       FontSize="11"
+                       Foreground="{StaticResource MutedBrush}"
+                       VerticalAlignment="Center"/>
+
+            <TextBlock Grid.Column="1"
+                       Text="Crafts &amp; Co 4777 · FW V1.08"
+                       FontSize="11"
+                       Foreground="{StaticResource MutedBrush}"
+                       VerticalAlignment="Center"/>
+        </Grid>
+
+    </Grid>
+</Window>

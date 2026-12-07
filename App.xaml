@@ -1,0 +1,16 @@
+<Application x:Class="FicheroStudio.App"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ StartupUri="MainWindow.xaml">
+ <Application.Resources>
+  <SolidColorBrush x:Key="Ink" Color="#202733"/>
+  <SolidColorBrush x:Key="Muted" Color="#718096"/>
+  <SolidColorBrush x:Key="Accent" Color="#147D72"/>
+  <Style TargetType="Button">
+   <Setter Property="Padding" Value="14,8"/><Setter Property="Margin" Value="0,0,8,0"/>
+   <Setter Property="Background" Value="#147D72"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Cursor" Value="Hand"/>
+  </Style>
+ </Application.Resources>
+</Application>
