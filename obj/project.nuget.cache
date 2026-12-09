@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "voFMN25bFLI=",
+  "dgSpecHash": "D2+Rm4WsM8s=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Tomasz\\Desktop\\FicheroStudio\\FicheroStudio.csproj",
+  "projectFilePath": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\FicheroStudio.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Tomasz\\.nuget\\packages\\microsoft.windows.sdk.net.ref\\10.0.19041.57\\microsoft.windows.sdk.net.ref.10.0.19041.57.nupkg.sha512"
   ],

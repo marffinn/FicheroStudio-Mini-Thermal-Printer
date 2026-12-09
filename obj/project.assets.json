@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Tomasz\\Desktop\\FicheroStudio\\FicheroStudio.csproj",
+      "projectUniqueName": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\FicheroStudio.csproj",
       "projectName": "FicheroStudio",
-      "projectPath": "C:\\Users\\Tomasz\\Desktop\\FicheroStudio\\FicheroStudio.csproj",
+      "projectPath": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\FicheroStudio.csproj",
       "packagesPath": "C:\\Users\\Tomasz\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Tomasz\\Desktop\\FicheroStudio\\obj\\",
+      "outputPath": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Tomasz\\AppData\\Roaming\\NuGet\\NuGet.Config",

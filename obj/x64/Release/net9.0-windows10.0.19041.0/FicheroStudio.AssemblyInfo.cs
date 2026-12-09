@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FicheroStudio")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9697e1f0dfe79d8706a5dc289ad643442594b439")]
 [assembly: System.Reflection.AssemblyProductAttribute("FicheroStudio")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FicheroStudio")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
