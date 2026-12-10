@@ -47,7 +47,7 @@ public sealed class BlePrinterService : IDisposable
     private const byte ShortLocalNameDataType = 0x08;
 
     private static readonly byte[] ReadModelCommand =
-        { 0x10, 0xFF, 0x00, 0xE0 };
+        { 0x10, 0xFF, 0x20, 0xF0 };
 
     private static readonly byte[] ReadStatusCommand =
         { 0x10, 0xFF, 0x40 };
@@ -70,6 +70,8 @@ public sealed class BlePrinterService : IDisposable
     private string _activeRequestLabel = string.Empty;
 
     private readonly ConcurrentQueue<byte[]> _printResponses = new();
+    // Set when FF01 reports the 4777 raster receive-buffer overrun packet (FF 10 xx xx xx xx).
+    private int _rasterBufferOverrun;
     private readonly object _printClockSync = new();
     private Stopwatch? _activePrintClock;
 
@@ -482,6 +484,7 @@ public sealed class BlePrinterService : IDisposable
             Log?.Invoke("========================================");
 
             while (_printResponses.TryDequeue(out _)) { }
+            Interlocked.Exchange(ref _rasterBufferOverrun, 0);
 
             byte[] frame = CraftsCoRasterEncoder.CreateTestFrame();
 
@@ -523,6 +526,13 @@ public sealed class BlePrinterService : IDisposable
                  offset < frame.Length;
                  offset += ChunkSize, chunk++)
             {
+                if (Volatile.Read(ref _rasterBufferOverrun) != 0)
+                {
+                    Log?.Invoke(
+                        $"IMAGE TEST: Aborting before chunk {chunk}; printer reported that raster data was discarded.");
+                    break;
+                }
+
                 int length = Math.Min(
                     ChunkSize,
                     frame.Length - offset);
@@ -560,6 +570,13 @@ public sealed class BlePrinterService : IDisposable
                     $"IMAGE TEST CHUNK PACING: chunk={chunk}/{totalChunks}; " +
                     $"offset={offset}; length={length}; T+{chunkStartedAt}..{chunkCompletedAt} ms.");
 
+                if (Volatile.Read(ref _rasterBufferOverrun) != 0)
+                {
+                    Log?.Invoke(
+                        $"IMAGE TEST: Printer reported raster discard during chunk {chunk}; remaining raster data will not be sent.");
+                    break;
+                }
+
                 if (chunk < totalChunks && useFf03Pacing)
                 {
                     bool notificationReceived = await WaitForFf03ReadyAfterAsync(
@@ -587,10 +604,15 @@ public sealed class BlePrinterService : IDisposable
                 }
             }
 
-            Log?.Invoke(
-                "IMAGE TEST: Raster data transfer completed.");
+            bool rasterBufferOverrun =
+                Volatile.Read(ref _rasterBufferOverrun) != 0;
 
-            await Task.Delay(1500);
+            Log?.Invoke(
+                rasterBufferOverrun
+                    ? "IMAGE TEST: Raster transfer aborted because the printer reported a receive-buffer overrun."
+                    : "IMAGE TEST: Raster data transfer completed.");
+
+            await Task.Delay(rasterBufferOverrun ? 250 : 1500);
 
             if (!await SendAsync(
                 new byte[] { 0x10, 0xFF, 0xF1, 0x45 },
@@ -605,6 +627,7 @@ public sealed class BlePrinterService : IDisposable
             await Task.Delay(1200);
 
             bool printerError = false;
+            bool printerAcknowledged = false;
             while (_printResponses.TryDequeue(out byte[]? response))
             {
                 string responseHex = Convert.ToHexString(response);
@@ -612,14 +635,46 @@ public sealed class BlePrinterService : IDisposable
                 Log?.Invoke(
                     $"IMAGE TEST PRINTER RESPONSE: HEX={responseHex}, ASCII={EscapeForLog(responseText)}.");
 
-                if (responseText.StartsWith("ER", StringComparison.OrdinalIgnoreCase))
+                if (response.Length == 6 &&
+                    response[0] == 0xFF &&
+                    response[1] == 0x10)
+                {
                     printerError = true;
+                    Log?.Invoke(
+                        "IMAGE TEST PRINTER ERROR: FF 10 receive-buffer overrun; printer discarded raster data.");
+                    continue;
+                }
+
+                if (responseText.StartsWith("ER", StringComparison.OrdinalIgnoreCase) ||
+                    (response.Length > 0 && response[0] == 0xFF))
+                {
+                    printerError = true;
+                    Log?.Invoke(
+                        "IMAGE TEST PRINTER ERROR: printer returned an error notification.");
+                    continue;
+                }
+
+                if ((response.Length > 0 && response[0] == 0xAA) ||
+                    responseText.StartsWith("OK", StringComparison.OrdinalIgnoreCase))
+                {
+                    printerAcknowledged = true;
+                    Log?.Invoke(
+                        "IMAGE TEST: recognized printer completion acknowledgement.");
+                }
             }
 
             Log?.Invoke("========================================");
-            if (printerError)
+            if (rasterBufferOverrun || printerError)
             {
-                Log?.Invoke("IMAGE TEST: Printer emitted an ER response. Print is NOT reported as successful.");
+                Log?.Invoke("IMAGE TEST: Printer reported an error; print is NOT reported as successful.");
+                Log?.Invoke("========================================");
+                return false;
+            }
+
+            if (!printerAcknowledged)
+            {
+                Log?.Invoke(
+                    "IMAGE TEST: No recognized final AA/OK acknowledgement after STOP. BLE writes completed, but printer-side success is unconfirmed.");
                 Log?.Invoke("========================================");
                 return false;
             }
@@ -781,7 +836,7 @@ public sealed class BlePrinterService : IDisposable
     private async Task TryReadPrinterModelAsync()
     {
         Log?.Invoke(
-            "MODEL REQUEST: using confirmed command 10 FF 00 E0.");
+            "MODEL REQUEST: sending 10 FF 20 F0 (Crafts&Co 4777 model query).");
 
         byte[]? response = await SendFf02RequestAsync(
             ReadModelCommand,
@@ -815,6 +870,20 @@ public sealed class BlePrinterService : IDisposable
         PrinterModel = model;
 
         Log?.Invoke($"PRINTER MODEL: {PrinterModel}");
+
+        string advertisedName = PrinterName ?? string.Empty;
+        string firmwareVariant =
+            advertisedName.StartsWith("CRAFTS&CO_4777", StringComparison.OrdinalIgnoreCase)
+                ? "AIYIN"
+                : model.StartsWith("D1_LJ20C_", StringComparison.OrdinalIgnoreCase)
+                    ? "Lujiang"
+                    : advertisedName.StartsWith("CRAFTS&CO|4777", StringComparison.OrdinalIgnoreCase)
+                        ? "legacy compressed raster"
+                        : "unresolved";
+
+        Log?.Invoke(
+            $"CRAFTS&CO 4777 FIRMWARE PROFILE INFERENCE: {firmwareVariant}. " +
+            "This is selected from advertisement/model text; V1.08 hardware confirmation is still pending.");
 
         PrinterModelReceived?.Invoke(PrinterModel);
     }
@@ -1141,6 +1210,16 @@ public sealed class BlePrinterService : IDisposable
 
         if (sender.Uuid == NotifyId)
         {
+            if (bytes.Length == 6 &&
+                bytes[0] == 0xFF &&
+                bytes[1] == 0x10)
+            {
+                Interlocked.Exchange(ref _rasterBufferOverrun, 1);
+                Log?.Invoke(
+                    "PRINTER RECEIVE-BUFFER OVERRUN: FF01 reported FF 10 with a six-byte payload. " +
+                    "The printer discarded raster data; the active image transfer will abort.");
+            }
+
             _printResponses.Enqueue(bytes.ToArray());
 
             TaskCompletionSource<byte[]>? pending;
