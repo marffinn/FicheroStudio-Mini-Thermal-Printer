@@ -148,6 +148,12 @@ public static class CraftsCoRasterEncoder
         return BuildPrinterFrame(compressed);
     }
 
+    internal static byte[] CompressStoredZlibForImage(byte[] raster)
+    {
+        ArgumentNullException.ThrowIfNull(raster);
+        return CompressZlibStored(raster);
+    }
+
     private static byte[] CompressZlibStored(byte[] data)
     {
         // Emit a standards-compliant ZLIB stream using DEFLATE stored blocks.
