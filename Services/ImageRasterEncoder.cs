@@ -117,6 +117,52 @@ public static class ImageRasterEncoder
         return BuildFrame(zlib, widthBytes, height);
     }
 
+    public static BitmapSource CreateMonochromePreview(
+        BitmapSource source,
+        ImageRasterOptions? options = null)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        options ??= new ImageRasterOptions();
+        BitmapSource normalized = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+        int width = PrinterWidthDots;
+        double scale = width / (double)normalized.PixelWidth;
+        int height = Math.Max(1, (int)Math.Round(normalized.PixelHeight * scale));
+        height = Math.Min(height, options.MaxHeight);
+        var visual = new DrawingVisual();
+        using (DrawingContext dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(Brushes.White, null, new Rect(0, 0, width, height));
+            dc.DrawImage(normalized, new Rect(0, 0, width, height));
+        }
+        var rendered = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        rendered.Render(visual);
+        byte[] bgra = new byte[width * height * 4];
+        rendered.CopyPixels(bgra, width * 4, 0);
+        double[] gray = new double[width * height];
+        for (int i = 0; i < gray.Length; i++)
+        {
+            int p = i * 4;
+            double value = (0.114 * bgra[p]) + (0.587 * bgra[p + 1]) + (0.299 * bgra[p + 2]);
+            value = Math.Clamp(((value / 255.0 - 0.5) * options.Contrast + 0.5 + options.Brightness) * 255.0, 0, 255);
+            if (options.Invert) value = 255 - value;
+            gray[i] = value;
+        }
+        bool[] black = options.DitherMode switch
+        {
+            ImageDitherMode.Ordered4x4 => Ordered(gray, width, height, options.Threshold),
+            ImageDitherMode.FloydSteinberg => FloydSteinberg(gray, width, height, options.Threshold),
+            _ => Threshold(gray, options.Threshold)
+        };
+        byte[] preview = new byte[width * height * 4];
+        for (int i = 0; i < black.Length; i++)
+        {
+            byte shade = black[i] ? (byte)0 : (byte)255;
+            int p = i * 4;
+            preview[p] = shade; preview[p + 1] = shade; preview[p + 2] = shade; preview[p + 3] = 255;
+        }
+        return BitmapSource.Create(width, height, 96, 96, PixelFormats.Bgra32, null, preview, width * 4);
+    }
+
     private static bool[] Threshold(double[] gray, byte threshold)
     {
         var result = new bool[gray.Length];
