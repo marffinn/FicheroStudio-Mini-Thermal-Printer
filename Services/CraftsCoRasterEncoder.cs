@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Globalization;
 using System.IO;
@@ -16,7 +16,7 @@ public static class CraftsCoRasterEncoder
     private const int WidthBytes = PrintWidth / 8;
     private const byte BlackThreshold = 160;
 
-    public static byte[] CreateTestFrame()
+    public static byte[] CreateTestFrame(bool useStoredZlib = false)
     {
         var visual = new DrawingVisual();
 
@@ -69,7 +69,7 @@ public static class CraftsCoRasterEncoder
 
         bitmap.Render(visual);
 
-        return Encode(bitmap);
+        return Encode(bitmap, useStoredZlib);
     }
 
     private static void DrawCenteredText(
@@ -98,7 +98,7 @@ public static class CraftsCoRasterEncoder
             new Point(x, top));
     }
 
-    private static byte[] Encode(BitmapSource bitmap)
+    private static byte[] Encode(BitmapSource bitmap, bool useStoredZlib)
     {
         var source = new FormatConvertedBitmap(
             bitmap,
@@ -141,12 +141,14 @@ public static class CraftsCoRasterEncoder
             }
         }
 
-        byte[] compressed = CompressZlib(raster);
+        byte[] compressed = useStoredZlib
+            ? CompressZlibStored(raster)
+            : DeflateFixedWindowCompressor.CompressZlib(raster);
 
         return BuildPrinterFrame(compressed);
     }
 
-    private static byte[] CompressZlib(byte[] data)
+    private static byte[] CompressZlibStored(byte[] data)
     {
         // Emit a standards-compliant ZLIB stream using DEFLATE stored blocks.
         // This deliberately avoids LZ77 back-references, so it is compatible

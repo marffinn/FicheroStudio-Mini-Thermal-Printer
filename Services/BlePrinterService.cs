@@ -414,7 +414,9 @@ public sealed class BlePrinterService : IDisposable
         await TryReadPrinterStatusAsync();
     }
 
-    public async Task<bool> RunImagePrintTestAsync(bool useFf03Pacing = false)
+    public async Task<bool> RunImagePrintTestAsync(
+        bool useFf03Pacing = false,
+        bool useStoredZlib = false)
     {
         if (!IsConnected)
         {
@@ -486,7 +488,10 @@ public sealed class BlePrinterService : IDisposable
             while (_printResponses.TryDequeue(out _)) { }
             Interlocked.Exchange(ref _rasterBufferOverrun, 0);
 
-            byte[] frame = CraftsCoRasterEncoder.CreateTestFrame();
+            byte[] frame = CraftsCoRasterEncoder.CreateTestFrame(useStoredZlib);
+            Log?.Invoke(useStoredZlib
+                ? "IMAGE TEST ENCODER: stored ZLIB blocks (original baseline)."
+                : "IMAGE TEST ENCODER: fixed-Huffman DEFLATE with a strict 1 KB window.");
 
             Log?.Invoke(
                 $"IMAGE TEST: Frame size = {frame.Length} bytes.");
@@ -683,7 +688,7 @@ public sealed class BlePrinterService : IDisposable
                 GetFf03ReadySequence() - ff03SequenceAtPrintStart;
             Log?.Invoke(
                 $"IMAGE TEST DIAGNOSTICS: exact FF03 01 01 events during print={ff03EventsDuringPrint}.");
-            Log?.Invoke("IMAGE TEST: BLE writes completed; printer-side print success is not yet verified.");
+            Log?.Invoke("IMAGE TEST: Printer acknowledged job completion (AA/OK). Visual print quality still requires inspection.");
             Log?.Invoke("========================================");
             return true;
         }

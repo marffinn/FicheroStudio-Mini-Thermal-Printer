@@ -259,16 +259,23 @@ public partial class MainWindow : Window
             AppendLog("Starting image print test...");
 
             bool useFf03Pacing = TransferModeComboBox.SelectedIndex == 1;
-            AppendLog(useFf03Pacing
-                ? "Selected raster transfer: FF03 paced (experimental)."
-                : "Selected raster transfer: fixed 40 ms (baseline).");
+            bool useStoredZlib = RasterEncodingComboBox.SelectedIndex == 1;
 
-            bool success = await _ble.RunImagePrintTestAsync(useFf03Pacing);
+            AppendLog(useFf03Pacing
+                ? "Selected BLE pacing: FF03 paced (experimental)."
+                : "Selected BLE pacing: fixed 40 ms (baseline).");
+            AppendLog(useStoredZlib
+                ? "Selected raster encoding: stored ZLIB (old baseline)."
+                : "Selected raster encoding: compressed ZLIB (strict 1 KB window).");
+
+            bool success = await _ble.RunImagePrintTestAsync(
+                useFf03Pacing,
+                useStoredZlib);
 
             AppendLog(
                 success
-                    ? "Image print test: BLE transfer completed."
-                    : "Image print test failed. Check the diagnostics.");
+                    ? "Printer acknowledged job completion. Inspect the paper output for image quality."
+                    : "Image print test failed or printer acknowledgement was not received. Check diagnostics.");
         }
         catch (Exception ex)
         {

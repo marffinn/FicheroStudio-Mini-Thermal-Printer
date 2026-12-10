@@ -244,6 +244,22 @@
                         <ComboBoxItem Content="FF03 paced (experimental)"/>
                     </ComboBox>
 
+                    <TextBlock Text="Raster encoding:"
+                               VerticalAlignment="Center"
+                               Margin="8,0,6,0"
+                               FontSize="12"
+                               Foreground="{StaticResource MutedBrush}"/>
+
+                    <ComboBox x:Name="RasterEncodingComboBox"
+                              Width="245"
+                              Height="38"
+                              SelectedIndex="0"
+                              VerticalContentAlignment="Center"
+                              Margin="0,0,8,0">
+                        <ComboBoxItem Content="Compressed ZLIB (1 KB window)"/>
+                        <ComboBoxItem Content="Stored ZLIB (old baseline)"/>
+                    </ComboBox>
+
                     <Button x:Name="ImagePrintTestButton"
                             Content="Print image test"
                             Click="ImagePrintTestButton_Click"
