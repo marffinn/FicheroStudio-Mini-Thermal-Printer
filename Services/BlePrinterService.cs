@@ -1,6 +1,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -66,6 +68,17 @@ public sealed class BlePrinterService : IDisposable
     private TaskCompletionSource<byte[]>? _pendingResponse;
     private bool _requestActive;
     private string _activeRequestLabel = string.Empty;
+
+    private readonly ConcurrentQueue<byte[]> _printResponses = new();
+    private readonly object _printClockSync = new();
+    private Stopwatch? _activePrintClock;
+
+    // FF03 01 01 is treated only as an experimental pacing signal. Its protocol
+    // meaning is not verified for firmware V1.08.
+    private readonly object _ff03ReadySync = new();
+    private long _ff03ReadySequence;
+    private TaskCompletionSource<long> _ff03ReadySignal =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private bool _notify1Enabled;
     private bool _disposed;
@@ -318,6 +331,8 @@ public sealed class BlePrinterService : IDisposable
         Log?.Invoke(
             $"Windows connection status: {_device.ConnectionStatus}");
 
+        LogBleLinkDiagnostics("CONNECTION");
+
         if (!IsConnected)
         {
             Log?.Invoke(
@@ -397,7 +412,7 @@ public sealed class BlePrinterService : IDisposable
         await TryReadPrinterStatusAsync();
     }
 
-    public async Task<bool> RunImagePrintTestAsync()
+    public async Task<bool> RunImagePrintTestAsync(bool useFf03Pacing = false)
     {
         if (!IsConnected)
         {
@@ -424,33 +439,56 @@ public sealed class BlePrinterService : IDisposable
 
         try
         {
+            lock (_printClockSync)
+            {
+                _activePrintClock = Stopwatch.StartNew();
+            }
+
+            Log?.Invoke("IMAGE TEST DIAGNOSTICS: timing clock started (T+0 ms).");
+            long ff03SequenceAtPrintStart = GetFf03ReadySequence();
+            Log?.Invoke(
+                $"IMAGE TEST DIAGNOSTICS: FF03 exact 01 01 sequence at print start={ff03SequenceAtPrintStart}.");
+            LogBleLinkDiagnostics("IMAGE TEST");
+            Log?.Invoke(
+                $"IMAGE TEST DIAGNOSTICS: FF02 properties={writeCh.CharacteristicProperties}; " +
+                "write option=WriteWithoutResponse; chunk size=100 bytes.");
+            Log?.Invoke(useFf03Pacing
+                ? "IMAGE TEST TRANSFER MODE: experimental FF03 01 01 notification pacing; timeout=300 ms; fallback=40 ms fixed delay."
+                : "IMAGE TEST TRANSFER MODE: baseline fixed 40 ms inter-chunk delay.");
+
             async Task<bool> SendAsync(
                 byte[] data,
                 string label)
             {
                 using var writer = new DataWriter();
-
                 writer.WriteBytes(data);
 
+                long startedAt = GetPrintElapsedMilliseconds();
                 var result = await writeCh.WriteValueWithResultAsync(
                     writer.DetachBuffer(),
                     GattWriteOption.WriteWithoutResponse);
+                long completedAt = GetPrintElapsedMilliseconds();
 
                 Log?.Invoke(
-                    $"IMAGE TEST [{label}]: {result.Status}");
+                    $"IMAGE TEST WRITE [{label}]: T+{startedAt}..{completedAt} ms; " +
+                    $"duration={completedAt - startedAt} ms; bytes={data.Length}; " +
+                    $"mode=WriteWithoutResponse; status={result.Status}.");
 
-                return result.Status ==
-                    GattCommunicationStatus.Success;
+                return result.Status == GattCommunicationStatus.Success;
             }
 
             Log?.Invoke("========================================");
             Log?.Invoke("IMAGE PRINT TEST STARTED");
             Log?.Invoke("========================================");
 
+            while (_printResponses.TryDequeue(out _)) { }
+
             byte[] frame = CraftsCoRasterEncoder.CreateTestFrame();
 
             Log?.Invoke(
                 $"IMAGE TEST: Frame size = {frame.Length} bytes.");
+            Log?.Invoke(
+                $"IMAGE TEST: Frame header = {Convert.ToHexString(frame.Take(Math.Min(10, frame.Length)).ToArray())}.");
 
             Log?.Invoke(
                 "IMAGE TEST: Width = 384 dots, height = 260 dots.");
@@ -498,9 +536,18 @@ public sealed class BlePrinterService : IDisposable
                     0,
                     length);
 
+                // Snapshot the FF03 sequence immediately before this write. A
+                // notification already received for an earlier chunk cannot
+                // satisfy the wait for this chunk.
+                long ff03SequenceBeforeWrite = useFf03Pacing
+                    ? GetFf03ReadySequence()
+                    : 0;
+
+                long chunkStartedAt = GetPrintElapsedMilliseconds();
+
                 if (!await SendAsync(
                     packet,
-                    $"RASTER CHUNK {chunk}/{totalChunks}"))
+                    $"RASTER CHUNK {chunk}/{totalChunks} offset={offset}"))
                 {
                     Log?.Invoke(
                         $"IMAGE TEST: Transfer stopped at chunk {chunk}.");
@@ -508,7 +555,36 @@ public sealed class BlePrinterService : IDisposable
                     return false;
                 }
 
-                await Task.Delay(40);
+                long chunkCompletedAt = GetPrintElapsedMilliseconds();
+                Log?.Invoke(
+                    $"IMAGE TEST CHUNK PACING: chunk={chunk}/{totalChunks}; " +
+                    $"offset={offset}; length={length}; T+{chunkStartedAt}..{chunkCompletedAt} ms.");
+
+                if (chunk < totalChunks && useFf03Pacing)
+                {
+                    bool notificationReceived = await WaitForFf03ReadyAfterAsync(
+                        ff03SequenceBeforeWrite,
+                        TimeSpan.FromMilliseconds(300));
+
+                    if (notificationReceived)
+                    {
+                        Log?.Invoke(
+                            $"IMAGE TEST FF03 PACING: chunk {chunk}/{totalChunks} followed by a new exact FF03 01 01 event; continuing without fixed delay. " +
+                            "This is an experimental correlation, not a confirmed protocol acknowledgement.");
+                    }
+                    else
+                    {
+                        useFf03Pacing = false;
+                        Log?.Invoke(
+                            $"IMAGE TEST FF03 PACING TIMEOUT after chunk {chunk}/{totalChunks}: no new exact FF03 01 01 event within 300 ms. " +
+                            "Switching remaining transfer to baseline 40 ms fixed delay.");
+                        await Task.Delay(40);
+                    }
+                }
+                else if (chunk < totalChunks)
+                {
+                    await Task.Delay(40);
+                }
             }
 
             Log?.Invoke(
@@ -523,11 +599,37 @@ public sealed class BlePrinterService : IDisposable
                 return false;
             }
 
-            Log?.Invoke("========================================");
-            Log?.Invoke(
-                "IMAGE TEST: All raster data sent successfully.");
-            Log?.Invoke("========================================");
+            // The BLE write result only confirms that Windows accepted the
+            // writes. Observe printer notifications after STOP before deciding
+            // whether the printer reported an error or an acknowledgement.
+            await Task.Delay(1200);
 
+            bool printerError = false;
+            while (_printResponses.TryDequeue(out byte[]? response))
+            {
+                string responseHex = Convert.ToHexString(response);
+                string responseText = Encoding.ASCII.GetString(response);
+                Log?.Invoke(
+                    $"IMAGE TEST PRINTER RESPONSE: HEX={responseHex}, ASCII={EscapeForLog(responseText)}.");
+
+                if (responseText.StartsWith("ER", StringComparison.OrdinalIgnoreCase))
+                    printerError = true;
+            }
+
+            Log?.Invoke("========================================");
+            if (printerError)
+            {
+                Log?.Invoke("IMAGE TEST: Printer emitted an ER response. Print is NOT reported as successful.");
+                Log?.Invoke("========================================");
+                return false;
+            }
+
+            long ff03EventsDuringPrint =
+                GetFf03ReadySequence() - ff03SequenceAtPrintStart;
+            Log?.Invoke(
+                $"IMAGE TEST DIAGNOSTICS: exact FF03 01 01 events during print={ff03EventsDuringPrint}.");
+            Log?.Invoke("IMAGE TEST: BLE writes completed; printer-side print success is not yet verified.");
+            Log?.Invoke("========================================");
             return true;
         }
         catch (Exception ex)
@@ -539,6 +641,17 @@ public sealed class BlePrinterService : IDisposable
         }
         finally
         {
+            lock (_printClockSync)
+            {
+                if (_activePrintClock is not null)
+                {
+                    Log?.Invoke(
+                        $"IMAGE TEST DIAGNOSTICS: elapsed={_activePrintClock.ElapsedMilliseconds} ms.");
+                    _activePrintClock.Stop();
+                    _activePrintClock = null;
+                }
+            }
+
             _requestLock.Release();
         }
     }
@@ -901,6 +1014,83 @@ public sealed class BlePrinterService : IDisposable
         return bytes;
     }
 
+    private long GetFf03ReadySequence()
+    {
+        lock (_ff03ReadySync)
+        {
+            return _ff03ReadySequence;
+        }
+    }
+
+    private async Task<bool> WaitForFf03ReadyAfterAsync(
+        long sequenceBeforeWrite,
+        TimeSpan timeout)
+    {
+        Task<long> signalTask;
+
+        lock (_ff03ReadySync)
+        {
+            if (_ff03ReadySequence > sequenceBeforeWrite)
+                return true;
+
+            signalTask = _ff03ReadySignal.Task;
+        }
+
+        try
+        {
+            long receivedSequence = await signalTask.WaitAsync(timeout);
+            return receivedSequence > sequenceBeforeWrite;
+        }
+        catch (TimeoutException)
+        {
+            return false;
+        }
+    }
+
+    private long GetPrintElapsedMilliseconds()
+    {
+        lock (_printClockSync)
+        {
+            return _activePrintClock?.ElapsedMilliseconds ?? -1;
+        }
+    }
+
+    private string GetPrintTimestamp()
+    {
+        lock (_printClockSync)
+        {
+            return _activePrintClock is null
+                ? "T+N/A (outside image test)"
+                : $"T+{_activePrintClock.ElapsedMilliseconds} ms";
+        }
+    }
+
+    private void LogBleLinkDiagnostics(string context)
+    {
+        if (_device is null)
+        {
+            Log?.Invoke($"{context} BLE LINK: device object unavailable.");
+            return;
+        }
+
+        // BluetoothLEDevice does not expose GattSession as an instance property
+        // in the Windows SDK targeted by this project. Keep this diagnostic
+        // limited to APIs available on BluetoothLEDevice and the discovered
+        // characteristic; do not infer an ATT MTU from the device object.
+        string writeProperties = _characteristics.TryGetValue(WriteId, out var writeCh)
+            ? writeCh.CharacteristicProperties.ToString()
+            : "not discovered";
+
+        Log?.Invoke(
+            $"{context} BLE LINK: connection={_device.ConnectionStatus}; " +
+            $"FF02 properties={writeProperties}; " +
+            "negotiated ATT MTU not exposed by this diagnostic path.");
+    }
+
+    private static string EscapeForLog(string value) =>
+        value.Replace("\r", "\\r", StringComparison.Ordinal)
+             .Replace("\n", "\\n", StringComparison.Ordinal);
+
     private void Characteristic_ValueChanged(
         GattCharacteristic sender,
         GattValueChangedEventArgs args)
@@ -916,6 +1106,7 @@ public sealed class BlePrinterService : IDisposable
 
         string packetDescription =
             $"NOTIFY RX [{sender.Uuid}] " +
+            $"{GetPrintTimestamp()} " +
             $"Length={bytes.Length} " +
             $"Hex={hex}";
 
@@ -950,6 +1141,8 @@ public sealed class BlePrinterService : IDisposable
 
         if (sender.Uuid == NotifyId)
         {
+            _printResponses.Enqueue(bytes.ToArray());
+
             TaskCompletionSource<byte[]>? pending;
 
             lock (_responseSync)
@@ -967,7 +1160,28 @@ public sealed class BlePrinterService : IDisposable
                 case 0x01:
                     Log?.Invoke(
                         $"FF03 EVENT: 0x01, value={bytes[1]}. " +
-                        "Currently interpreted as flow-control credits.");
+                        "Raw event retained; meaning not verified for firmware V1.08.");
+
+                    // Only the exact observed 01 01 packet is used by the
+                    // optional experimental pacing mode. Other 01 xx events
+                    // remain diagnostic-only.
+                    if (bytes.Length == 2 && bytes[1] == 0x01)
+                    {
+                        TaskCompletionSource<long> signal;
+                        long sequence;
+
+                        lock (_ff03ReadySync)
+                        {
+                            sequence = ++_ff03ReadySequence;
+                            signal = _ff03ReadySignal;
+                            _ff03ReadySignal = new TaskCompletionSource<long>(
+                                TaskCreationOptions.RunContinuationsAsynchronously);
+                        }
+
+                        Log?.Invoke(
+                            $"FF03 PACING SIGNAL: exact 01 01 event sequence={sequence}; {GetPrintTimestamp()}.");
+                        signal.TrySetResult(sequence);
+                    }
 
                     break;
 
@@ -976,7 +1190,7 @@ public sealed class BlePrinterService : IDisposable
                         $"FF03 EVENT: 0x02, raw value={bytes[1]} " +
                         $"(0x{bytes[1]:X2}), trailing bytes: " +
                         $"{Convert.ToHexString(bytes.Skip(2).ToArray())}. " +
-                        "Currently interpreted as a battery event.");
+                        "Raw event retained; meaning not verified for firmware V1.08.");
 
                     break;
 

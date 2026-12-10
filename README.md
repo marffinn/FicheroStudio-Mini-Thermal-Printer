@@ -231,3 +231,7 @@ Please open an issue before sending large protocol changes so assumptions can be
 ## License
 
 No license file has been added yet. Until one is committed, treat the contents as proprietary to the repository owner; ask the maintainer before redistributing.
+
+## Saving diagnostics
+
+Use the **Save LOG** button in the Diagnostics panel to export the complete log currently visible in the application. The Save File dialog lets you choose the destination and filename. Logs are saved as UTF-8 `.log` files and include the BLE transfer timing and notification records collected during the session.

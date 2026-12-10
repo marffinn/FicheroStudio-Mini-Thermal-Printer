@@ -228,6 +228,22 @@
                             Click="FeedTestButton_Click"
                             Style="{StaticResource SecondaryButtonStyle}"/>
 
+                    <TextBlock Text="Raster transfer:"
+                               VerticalAlignment="Center"
+                               Margin="8,0,6,0"
+                               FontSize="12"
+                               Foreground="{StaticResource MutedBrush}"/>
+
+                    <ComboBox x:Name="TransferModeComboBox"
+                              Width="245"
+                              Height="38"
+                              SelectedIndex="0"
+                              VerticalContentAlignment="Center"
+                              Margin="0,0,8,0">
+                        <ComboBoxItem Content="Fixed 40 ms (baseline)"/>
+                        <ComboBoxItem Content="FF03 paced (experimental)"/>
+                    </ComboBox>
+
                     <Button x:Name="ImagePrintTestButton"
                             Content="Print image test"
                             Click="ImagePrintTestButton_Click"
@@ -324,6 +340,7 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
                         <StackPanel>
@@ -341,12 +358,23 @@
                                 Background="#F1F5F9"
                                 CornerRadius="5"
                                 Padding="9,5"
+                                Margin="0,0,8,0"
                                 VerticalAlignment="Center">
                             <TextBlock Text="LIVE LOG"
                                        FontSize="10"
                                        FontWeight="Bold"
                                        Foreground="#475569"/>
                         </Border>
+
+                        <Button Grid.Column="2"
+                                x:Name="SaveLogButton"
+                                Content="Save LOG"
+                                Click="SaveLogButton_Click"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Padding="13,7"
+                                MinHeight="32"
+                                Margin="0"
+                                VerticalAlignment="Center"/>
                     </Grid>
 
                     <TextBox x:Name="LogBox"

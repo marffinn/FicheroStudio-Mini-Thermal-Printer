@@ -1,9 +1,13 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\Tomasz\\Desktop\\FicheroStudio\\",
+  "WorkspaceRootPath": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\tomasz\\desktop\\ficherostudio\\bledevicediscovery.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\tomasz\\documents\\github\\ficherostudio\\services\\bleprinterservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:services\\bleprinterservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\tomasz\\documents\\github\\ficherostudio\\bledevicediscovery.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:bledevicediscovery.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -14,24 +18,33 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 0,
           "Children": [
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
-            },
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "BlePrinterService.cs",
+              "DocumentMoniker": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\Services\\BlePrinterService.cs",
+              "RelativeDocumentMoniker": "Services\\BlePrinterService.cs",
+              "ToolTip": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\Services\\BlePrinterService.cs",
+              "RelativeToolTip": "Services\\BlePrinterService.cs",
+              "ViewState": "AgIAANMDAAAAAAAAAAAhwN8DAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-09T13:59:18.42Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
               "Title": "BleDeviceDiscovery.cs",
-              "DocumentMoniker": "C:\\Users\\Tomasz\\Desktop\\FicheroStudio\\BleDeviceDiscovery.cs",
+              "DocumentMoniker": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\BleDeviceDiscovery.cs",
               "RelativeDocumentMoniker": "BleDeviceDiscovery.cs",
-              "ToolTip": "C:\\Users\\Tomasz\\Desktop\\FicheroStudio\\BleDeviceDiscovery.cs",
+              "ToolTip": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\BleDeviceDiscovery.cs",
               "RelativeToolTip": "BleDeviceDiscovery.cs",
-              "ViewState": "AgIAACEAAAAAAAAAAAAxwCgAAAAJAAAAAAAAAA==",
+              "ViewState": "AgIAACMAAAAAAAAAAAAiwDYAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-07T08:37:17.565Z",
-              "EditorCaption": "",
               "OwnerCaption": "%2"
             }
           ]

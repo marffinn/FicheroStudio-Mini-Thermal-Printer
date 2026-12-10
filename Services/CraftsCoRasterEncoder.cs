@@ -148,24 +148,41 @@ public static class CraftsCoRasterEncoder
 
     private static byte[] CompressZlib(byte[] data)
     {
+        // Emit a standards-compliant ZLIB stream using DEFLATE stored blocks.
+        // This deliberately avoids LZ77 back-references, so it is compatible
+        // with the 1 KiB DEFLATE window advertised by the 0x28 0x15 header.
+        // It is larger than a compressed stream, but removes ambiguity about
+        // the encoder's window size while validating the printer protocol.
         using var output = new MemoryStream();
 
-        // Zlib header.
         output.WriteByte(0x28);
         output.WriteByte(0x15);
 
-        // Raw DEFLATE payload.
-        using (var deflate = new DeflateStream(
-            output,
-            CompressionLevel.Optimal,
-            leaveOpen: true))
+        const int MaxBlockLength = 65535;
+        int offset = 0;
+
+        do
         {
-            deflate.Write(data, 0, data.Length);
+            int length = Math.Min(MaxBlockLength, data.Length - offset);
+            bool isFinal = offset + length >= data.Length;
+
+            // Stored DEFLATE block: BFINAL followed by BTYPE=00 and padding.
+            output.WriteByte(isFinal ? (byte)0x01 : (byte)0x00);
+            output.WriteByte((byte)length);
+            output.WriteByte((byte)(length >> 8));
+
+            ushort inverseLength = (ushort)~length;
+            output.WriteByte((byte)inverseLength);
+            output.WriteByte((byte)(inverseLength >> 8));
+
+            if (length > 0)
+                output.Write(data, offset, length);
+
+            offset += length;
         }
+        while (offset < data.Length);
 
-        // Adler-32 checksum, big-endian.
         uint adler = CalculateAdler32(data);
-
         output.WriteByte((byte)(adler >> 24));
         output.WriteByte((byte)(adler >> 16));
         output.WriteByte((byte)(adler >> 8));

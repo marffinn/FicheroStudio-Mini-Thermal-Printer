@@ -1,6 +1,9 @@
 
 using System;
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -255,7 +258,12 @@ public partial class MainWindow : Window
         {
             AppendLog("Starting image print test...");
 
-            bool success = await _ble.RunImagePrintTestAsync();
+            bool useFf03Pacing = TransferModeComboBox.SelectedIndex == 1;
+            AppendLog(useFf03Pacing
+                ? "Selected raster transfer: FF03 paced (experimental)."
+                : "Selected raster transfer: fixed 40 ms (baseline).");
+
+            bool success = await _ble.RunImagePrintTestAsync(useFf03Pacing);
 
             AppendLog(
                 success
@@ -296,6 +304,56 @@ public partial class MainWindow : Window
     {
         if (!_closing)
             UpdateButtonStates();
+    }
+
+    private void SaveLogButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        try
+        {
+            string defaultFileName =
+                $"FicheroStudio-Diagnostics-{DateTime.Now:yyyyMMdd-HHmmss}.log";
+
+            var dialog = new SaveFileDialog
+            {
+                Title = "Save Fichero Studio diagnostics log",
+                FileName = defaultFileName,
+                DefaultExt = ".log",
+                AddExtension = true,
+                OverwritePrompt = true,
+                Filter = "Log files (*.log)|*.log|Text files (*.txt)|*.txt|All files (*.*)|*.*"
+            };
+
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            // Capture the complete visible log, including all BLE timing entries.
+            File.WriteAllText(
+                dialog.FileName,
+                LogBox.Text,
+                new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+
+            AppendLog($"LOG SAVED: {dialog.FileName}");
+
+            MessageBox.Show(
+                this,
+                "The diagnostics log was saved successfully.",
+                "Fichero Studio",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"SAVE LOG ERROR: {ex}");
+
+            MessageBox.Show(
+                this,
+                $"Could not save the diagnostics log.\n\n{ex.Message}",
+                "Save log failed",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
     }
 
     private void AppendLog(string message)
