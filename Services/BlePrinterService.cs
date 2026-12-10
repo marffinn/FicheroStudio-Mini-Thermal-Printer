@@ -416,8 +416,21 @@ public sealed class BlePrinterService : IDisposable
 
     public async Task<bool> RunImagePrintTestAsync(
         bool useFf03Pacing = false,
-        bool useStoredZlib = false)
+        bool useStoredZlib = false,
+        byte[]? suppliedFrame = null,
+        int feedBeforeDots = 0,
+        int feedAfterDots = 0)
     {
+        if (feedBeforeDots is < 0 or > 4096)
+            throw new ArgumentOutOfRangeException(
+                nameof(feedBeforeDots),
+                "Feed before image must be between 0 and 4096 dots.");
+
+        if (feedAfterDots is < 0 or > 4096)
+            throw new ArgumentOutOfRangeException(
+                nameof(feedAfterDots),
+                "Feed after image must be between 0 and 4096 dots.");
+
         if (!IsConnected)
         {
             Log?.Invoke("IMAGE TEST: Printer is not connected.");
@@ -488,18 +501,27 @@ public sealed class BlePrinterService : IDisposable
             while (_printResponses.TryDequeue(out _)) { }
             Interlocked.Exchange(ref _rasterBufferOverrun, 0);
 
-            byte[] frame = CraftsCoRasterEncoder.CreateTestFrame(useStoredZlib);
+            byte[] frame = suppliedFrame ?? CraftsCoRasterEncoder.CreateTestFrame(useStoredZlib);
+            if (frame.Length < 11 || frame[0] != 0x1F || frame[1] != 0x10)
+                throw new ArgumentException(
+                    "The supplied image frame is not a valid Crafts & Co raster frame.",
+                    nameof(suppliedFrame));
+
             Log?.Invoke(useStoredZlib
                 ? "IMAGE TEST ENCODER: stored ZLIB blocks (original baseline)."
-                : "IMAGE TEST ENCODER: fixed-Huffman DEFLATE with a strict 1 KB window.");
+                : suppliedFrame is null
+                    ? "IMAGE TEST ENCODER: fixed-Huffman DEFLATE with a strict 1 KB window."
+                    : "IMAGE PRINT: supplied image encoded as fixed-Huffman DEFLATE with a strict 1 KB window.");
 
             Log?.Invoke(
                 $"IMAGE TEST: Frame size = {frame.Length} bytes.");
             Log?.Invoke(
                 $"IMAGE TEST: Frame header = {Convert.ToHexString(frame.Take(Math.Min(10, frame.Length)).ToArray())}.");
 
+            int frameWidthBytes = (frame[2] << 8) | frame[3];
+            int frameHeightDots = (frame[4] << 8) | frame[5];
             Log?.Invoke(
-                "IMAGE TEST: Width = 384 dots, height = 260 dots.");
+                $"IMAGE TEST: Width = {frameWidthBytes * 8} dots ({frameWidthBytes} bytes), height = {frameHeightDots} dots.");
 
             if (!await SendAsync(
                 new byte[] { 0x10, 0xFF, 0xF1, 0x03 },
@@ -518,6 +540,17 @@ public sealed class BlePrinterService : IDisposable
             }
 
             await Task.Delay(500);
+
+            if (feedBeforeDots > 0)
+            {
+                foreach (byte[] feedCommand in EscPosFeedCommandBuilder.BuildFeedCommands(feedBeforeDots))
+                {
+                    if (!await SendAsync(feedCommand, $"LABEL TOP OFFSET {feedBeforeDots} DOTS"))
+                        return false;
+
+                    await Task.Delay(40);
+                }
+            }
 
             const int ChunkSize = 100;
 
@@ -616,6 +649,17 @@ public sealed class BlePrinterService : IDisposable
                 rasterBufferOverrun
                     ? "IMAGE TEST: Raster transfer aborted because the printer reported a receive-buffer overrun."
                     : "IMAGE TEST: Raster data transfer completed.");
+
+            if (!rasterBufferOverrun && feedAfterDots > 0)
+            {
+                foreach (byte[] feedCommand in EscPosFeedCommandBuilder.BuildFeedCommands(feedAfterDots))
+                {
+                    if (!await SendAsync(feedCommand, $"LABEL AFTER-PRINT ADVANCE {feedAfterDots} DOTS"))
+                        return false;
+
+                    await Task.Delay(40);
+                }
+            }
 
             await Task.Delay(rasterBufferOverrun ? 250 : 1500);
 

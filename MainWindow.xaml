@@ -265,6 +265,11 @@
                             Click="ImagePrintTestButton_Click"
                             Style="{StaticResource PrimaryButtonStyle}"/>
 
+                    <Button x:Name="OpenImagePrintingButton"
+                            Content="Open image studio"
+                            Click="OpenImagePrinting_Click"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+
                 </WrapPanel>
             </Grid>
         </Border>

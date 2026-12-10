@@ -9,6 +9,7 @@ using System.Windows.Controls;
 
 using FicheroStudio.Models;
 using FicheroStudio.Services;
+using FicheroStudio.Windows;
 
 namespace FicheroStudio;
 
@@ -235,6 +236,12 @@ public partial class MainWindow : Window
             if (!_closing)
                 UpdateButtonStates();
         }
+    }
+
+    private void OpenImagePrinting_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ImagePrintingWindow(_ble) { Owner = this };
+        window.ShowDialog();
     }
 
     private async void ImagePrintTestButton_Click(
