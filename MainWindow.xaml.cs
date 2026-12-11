@@ -240,6 +240,9 @@ public partial class MainWindow : Window
 
     private void OpenImagePrinting_Click(object sender, RoutedEventArgs e)
     {
+        if (_connecting || _testing || _closing)
+            return;
+
         var window = new ImagePrintingWindow(_ble) { Owner = this };
         window.ShowDialog();
     }
@@ -310,6 +313,7 @@ public partial class MainWindow : Window
 
         FeedTestButton.IsEnabled = !busy && connected;
         ImagePrintTestButton.IsEnabled = !busy && connected;
+        OpenImagePrintingButton.IsEnabled = !busy;
     }
 
     private void DevicesList_SelectionChanged(

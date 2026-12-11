@@ -507,6 +507,19 @@ public sealed class BlePrinterService : IDisposable
                     "The supplied image frame is not a valid Crafts & Co raster frame.",
                     nameof(suppliedFrame));
 
+            int frameWidthBytes = (frame[2] << 8) | frame[3];
+            int frameHeightDots = (frame[4] << 8) | frame[5];
+
+            if (frameWidthBytes != 48)
+                throw new ArgumentException(
+                    "Invalid 384-dot Crafts & Co 4777 raster frame.",
+                    nameof(suppliedFrame));
+
+            if (frameHeightDots is < 1 or > 8192)
+                throw new ArgumentException(
+                    "Invalid raster height.",
+                    nameof(suppliedFrame));
+
             Log?.Invoke(useStoredZlib
                 ? "IMAGE TEST ENCODER: stored ZLIB blocks (original baseline)."
                 : suppliedFrame is null
@@ -518,8 +531,6 @@ public sealed class BlePrinterService : IDisposable
             Log?.Invoke(
                 $"IMAGE TEST: Frame header = {Convert.ToHexString(frame.Take(Math.Min(10, frame.Length)).ToArray())}.");
 
-            int frameWidthBytes = (frame[2] << 8) | frame[3];
-            int frameHeightDots = (frame[4] << 8) | frame[5];
             Log?.Invoke(
                 $"IMAGE TEST: Width = {frameWidthBytes * 8} dots ({frameWidthBytes} bytes), height = {frameHeightDots} dots.");
 
@@ -543,6 +554,7 @@ public sealed class BlePrinterService : IDisposable
 
             if (feedBeforeDots > 0)
             {
+                Log?.Invoke($"IMAGE TEST: Feeding {feedBeforeDots} dots before raster.");
                 foreach (byte[] feedCommand in EscPosFeedCommandBuilder.BuildFeedCommands(feedBeforeDots))
                 {
                     if (!await SendAsync(feedCommand, $"LABEL TOP OFFSET {feedBeforeDots} DOTS"))
@@ -652,6 +664,7 @@ public sealed class BlePrinterService : IDisposable
 
             if (!rasterBufferOverrun && feedAfterDots > 0)
             {
+                Log?.Invoke($"IMAGE TEST: Feeding {feedAfterDots} dots after raster.");
                 foreach (byte[] feedCommand in EscPosFeedCommandBuilder.BuildFeedCommands(feedAfterDots))
                 {
                     if (!await SendAsync(feedCommand, $"LABEL AFTER-PRINT ADVANCE {feedAfterDots} DOTS"))
