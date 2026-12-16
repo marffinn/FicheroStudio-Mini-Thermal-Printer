@@ -1,16 +1,43 @@
-<Application x:Class="FicheroStudio.App"
- xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- StartupUri="MainWindow.xaml">
- <Application.Resources>
-  <SolidColorBrush x:Key="Ink" Color="#202733"/>
-  <SolidColorBrush x:Key="Muted" Color="#718096"/>
-  <SolidColorBrush x:Key="Accent" Color="#147D72"/>
-  <Style TargetType="Button">
-   <Setter Property="Padding" Value="14,8"/><Setter Property="Margin" Value="0,0,8,0"/>
-   <Setter Property="Background" Value="#147D72"/><Setter Property="Foreground" Value="White"/>
-   <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="Cursor" Value="Hand"/>
-  </Style>
- </Application.Resources>
+﻿<Application x:Class="FicheroStudio.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Light" />
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Default = Light; toggled at runtime -->
+            <SolidColorBrush x:Key="AppBackground" Color="#F0F2F5" />
+            <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F5F7FA" />
+            <SolidColorBrush x:Key="InkBrush" Color="#17212F" />
+            <SolidColorBrush x:Key="MutedBrush" Color="#6B7A8D" />
+            <SolidColorBrush x:Key="SubtleBrush" Color="#8B98A8" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#0D9488" />
+            <SolidColorBrush x:Key="AccentDarkBrush" Color="#0F766E" />
+            <SolidColorBrush x:Key="AccentSoftBrush" Color="#E6F5F3" />
+            <SolidColorBrush x:Key="AccentTextBrush" Color="#176B65" />
+            <SolidColorBrush x:Key="LineBrush" Color="#E0E6ED" />
+            <SolidColorBrush x:Key="FieldBgBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="FieldBorderBrush" Color="#D5DDE6" />
+            <SolidColorBrush x:Key="QuietBtnBrush" Color="#E8EDF2" />
+            <SolidColorBrush x:Key="QuietBtnTextBrush" Color="#344255" />
+            <SolidColorBrush x:Key="SecondaryBtnBrush" Color="#E6F5F3" />
+            <SolidColorBrush x:Key="SecondaryBtnTextBrush" Color="#176B65" />
+            <SolidColorBrush x:Key="DangerBtnBrush" Color="#FDECEC" />
+            <SolidColorBrush x:Key="DangerBtnTextBrush" Color="#B42318" />
+            <SolidColorBrush x:Key="SidebarBgBrush" Color="#121A26" />
+            <SolidColorBrush x:Key="SidebarCardBrush" Color="#1A2433" />
+            <SolidColorBrush x:Key="SidebarTextBrush" Color="#C5D0DC" />
+            <SolidColorBrush x:Key="SidebarMutedBrush" Color="#7A8B9E" />
+            <SolidColorBrush x:Key="SidebarHoverBrush" Color="#243041" />
+            <SolidColorBrush x:Key="CanvasBgBrush" Color="#E8ECF1" />
+            <SolidColorBrush x:Key="BadgeBgBrush" Color="#E6F5F3" />
+            <SolidColorBrush x:Key="BadgeTextBrush" Color="#176B65" />
+        </ResourceDictionary>
+    </Application.Resources>
 </Application>

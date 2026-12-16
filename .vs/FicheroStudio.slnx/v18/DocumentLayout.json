@@ -1,18 +1,22 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\",
+  "WorkspaceRootPath": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\tomasz\\documents\\github\\ficherostudio\\patcher_new.patch||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:patcher_new.patch||{8B382828-6202-11D1-8870-0000F87579D2}"
+      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\marff\\documents\\augment-projects\\ficherostudio-mini-thermal-printer\\windows\\imageprintingwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:windows\\imageprintingwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\tomasz\\documents\\github\\ficherostudio\\services\\bleprinterservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\marff\\documents\\augment-projects\\ficherostudio-mini-thermal-printer\\mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:mainwindow.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\marff\\documents\\augment-projects\\ficherostudio-mini-thermal-printer\\app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:app.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\marff\\documents\\augment-projects\\ficherostudio-mini-thermal-printer\\services\\bleprinterservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:services\\bleprinterservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|c:\\users\\tomasz\\documents\\github\\ficherostudio\\bledevicediscovery.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5C12EA37-23BA-034C-4B96-FA8E470DC11F}|FicheroStudio.csproj|solutionrelative:bledevicediscovery.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,46 +26,57 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 2,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "patcher_new.patch",
-              "DocumentMoniker": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\patcher_new.patch",
-              "RelativeDocumentMoniker": "patcher_new.patch",
-              "ToolTip": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\patcher_new.patch",
-              "RelativeToolTip": "patcher_new.patch",
-              "ViewState": "AgIAADcAAAAAAAAAAAAuwD8AAAACAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
-              "WhenOpened": "2026-12-11T13:51:03.657Z",
-              "EditorCaption": "",
+              "DocumentIndex": 2,
+              "Title": "App.xaml",
+              "DocumentMoniker": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\App.xaml",
+              "RelativeDocumentMoniker": "App.xaml",
+              "ToolTip": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\App.xaml",
+              "RelativeToolTip": "App.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-12-11T20:58:21.387Z",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "BlePrinterService.cs",
-              "DocumentMoniker": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\Services\\BlePrinterService.cs",
-              "RelativeDocumentMoniker": "Services\\BlePrinterService.cs",
-              "ToolTip": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\Services\\BlePrinterService.cs",
-              "RelativeToolTip": "Services\\BlePrinterService.cs",
-              "ViewState": "AgIAAOkDAAAAAAAAAAAhwOwDAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-09T13:59:18.42Z",
+              "Title": "MainWindow.xaml",
+              "DocumentMoniker": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\MainWindow.xaml",
+              "RelativeDocumentMoniker": "MainWindow.xaml",
+              "ToolTip": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\MainWindow.xaml",
+              "RelativeToolTip": "MainWindow.xaml",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-12-11T20:58:08.417Z",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "BleDeviceDiscovery.cs",
-              "DocumentMoniker": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\BleDeviceDiscovery.cs",
-              "RelativeDocumentMoniker": "BleDeviceDiscovery.cs",
-              "ToolTip": "C:\\Users\\Tomasz\\Documents\\GitHub\\FicheroStudio\\BleDeviceDiscovery.cs",
-              "RelativeToolTip": "BleDeviceDiscovery.cs",
-              "ViewState": "AgIAACMAAAAAAAAAAAAiwDYAAAAYAAAAAAAAAA==",
+              "DocumentIndex": 0,
+              "Title": "ImagePrintingWindow.xaml.cs",
+              "DocumentMoniker": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\Windows\\ImagePrintingWindow.xaml.cs",
+              "RelativeDocumentMoniker": "Windows\\ImagePrintingWindow.xaml.cs",
+              "ToolTip": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\Windows\\ImagePrintingWindow.xaml.cs",
+              "RelativeToolTip": "Windows\\ImagePrintingWindow.xaml.cs",
+              "ViewState": "AgIAAGkAAAAAAAAAAAAgwG4AAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-07T08:37:17.565Z",
+              "WhenOpened": "2026-12-11T20:57:09.734Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "BlePrinterService.cs",
+              "DocumentMoniker": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\Services\\BlePrinterService.cs",
+              "RelativeDocumentMoniker": "Services\\BlePrinterService.cs",
+              "ToolTip": "C:\\Users\\marff\\Documents\\augment-projects\\FicheroStudio-Mini-Thermal-Printer\\Services\\BlePrinterService.cs",
+              "RelativeToolTip": "Services\\BlePrinterService.cs",
+              "ViewState": "AgIAAOkDAAAAAAAAAAAhwPYDAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-09T13:59:18.42Z",
               "OwnerCaption": "%2"
             }
           ]

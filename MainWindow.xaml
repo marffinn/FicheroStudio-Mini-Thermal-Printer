@@ -1,59 +1,42 @@
-<Window x:Class="FicheroStudio.MainWindow"
+﻿<Window x:Class="FicheroStudio.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         Title="Fichero Studio"
-        Height="780"
-        Width="1180"
-        MinHeight="650"
-        MinWidth="950"
+        Width="1100" Height="700"
+        MinWidth="760" MinHeight="520"
         WindowStartupLocation="CenterScreen"
-        Background="#F3F5F8"
-        Foreground="#182230"
-        FontFamily="Segoe UI">
+        Background="{DynamicResource AppBackground}"
+        Foreground="{DynamicResource InkBrush}"
+        FontFamily="Segoe UI"
+        Icon="pack://application:,,,/Assets/FicheroStudio.ico">
 
     <Window.Resources>
-
-        <SolidColorBrush x:Key="BackgroundBrush" Color="#F3F5F8"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#E2E8F0"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#64748B"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
-        <SolidColorBrush x:Key="DarkBrush" Color="#172033"/>
-
-        <Style x:Key="PanelStyle" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource PanelBrush}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="18"/>
-        </Style>
-
-        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="10,5"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="FontSize" Value="11"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,0,8,0"/>
-            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="MinHeight" Value="28"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="7"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"/>
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Opacity" Value="0.88"/>
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.76"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Opacity" Value="0.45"/>
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.4"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -61,60 +44,72 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SecondaryButtonStyle"
-               TargetType="Button"
-               BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#E8EEF7"/>
-            <Setter Property="Foreground" Value="#26364D"/>
+        <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryBtnTextBrush}"/>
         </Style>
 
-        <Style x:Key="DangerButtonStyle"
-               TargetType="Button"
-               BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#FEECEC"/>
-            <Setter Property="Foreground" Value="#B42318"/>
+        <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="{DynamicResource QuietBtnBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource QuietBtnTextBrush}"/>
         </Style>
 
-        <Style TargetType="ListBox">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="0"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility"
-                    Value="Disabled"/>
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="{DynamicResource DangerBtnBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DangerBtnTextBrush}"/>
         </Style>
 
-        <Style TargetType="ListBoxItem">
+        <Style x:Key="FieldTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource FieldBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="6,3"/>
-            <Setter Property="Margin" Value="0,0,0,1"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="MinHeight" Value="26"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FieldCombo" TargetType="ComboBox">
+            <Setter Property="Background" Value="{DynamicResource FieldBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10"/>
+        </Style>
+
+        <Style x:Key="SidebarButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SidebarTextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
-                    <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="ItemBorder"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="#93C5FD"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter VerticalAlignment="Center"/>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome" Background="{TemplateBinding Background}"
+                                CornerRadius="8" Width="40" Height="40">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="ItemBorder"
-                                        Property="Background"
-                                        Value="#EFF6FF"/>
-                                <Setter TargetName="ItemBorder"
-                                        Property="BorderThickness"
-                                        Value="1"/>
-                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ItemBorder"
-                                        Property="Background"
-                                        Value="#F1F5F9"/>
+                                <Setter TargetName="Chrome" Property="Background"
+                                        Value="{DynamicResource SidebarHoverBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -122,320 +117,385 @@
             </Setter>
         </Style>
 
+        <Style x:Key="CompactLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <Style x:Key="ValueLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Foreground" Value="{DynamicResource SubtleBrush}"/>
+        </Style>
     </Window.Resources>
 
-    <Grid Margin="28">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="56"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-        <!-- HEADER -->
-
-        <Grid Grid.Row="0" Margin="0,0,0,22">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <StackPanel>
-                <TextBlock Text="Fichero Studio"
-                           FontSize="29"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource DarkBrush}"/>
-
-                <TextBlock Text="Native Windows printer companion · Crafts &amp; Co 4777"
-                           FontSize="13"
-                           Foreground="{StaticResource MutedBrush}"
-                           Margin="0,5,0,0"/>
-            </StackPanel>
-
-            <Border Grid.Column="1"
-                    Background="#E8F1FF"
-                    CornerRadius="6"
-                    Padding="12,7"
-                    VerticalAlignment="Center">
-                <TextBlock Text="BLE DIAGNOSTICS BUILD"
-                           FontSize="10"
-                           FontWeight="Bold"
-                           Foreground="#1D4ED8"/>
-            </Border>
-        </Grid>
-
-        <!-- CONNECTION PANEL -->
-
-        <Border Grid.Row="1"
-                Style="{StaticResource PanelStyle}"
-                Margin="0,0,0,18">
-
-            <Grid>
+        <!-- Icon sidebar -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBgBrush}">
+            <Grid Margin="0,10,0,10">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+                <Border Grid.Row="0" Width="36" Height="36" CornerRadius="8"
+                        Background="{DynamicResource AccentBrush}" Margin="0,0,0,14"
+                        HorizontalAlignment="Center" ToolTip="Fichero Studio">
+                    <ui:SymbolIcon Symbol="Print24" Width="16" Height="16"
+                                   Foreground="White" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                </Border>
 
-                    <StackPanel>
-                        <TextBlock Text="Printer connection"
-                                   FontSize="16"
-                                   FontWeight="SemiBold"/>
+                <StackPanel Grid.Row="1" HorizontalAlignment="Center">
+                    <Button Style="{StaticResource SidebarButton}" Background="{DynamicResource SidebarHoverBrush}"
+                            ToolTip="Label editor">
+                        <ui:SymbolIcon Symbol="Image24" Width="18" Height="18"
+                                       Foreground="{DynamicResource AccentBrush}"/>
+                    </Button>
+                    <Button Style="{StaticResource SidebarButton}" Click="NewLabel_Click"
+                            ToolTip="New label">
+                        <TextBlock Text="＋" FontSize="18" Foreground="{DynamicResource SidebarTextBrush}"/>
+                    </Button>
+                </StackPanel>
 
-                        <TextBlock x:Name="ConnectionText"
-                                   Text="Not connected"
-                                   FontSize="12"
-                                   Foreground="{StaticResource MutedBrush}"
-                                   Margin="0,5,0,0"/>
-                    </StackPanel>
+                <StackPanel Grid.Row="3" HorizontalAlignment="Center" Margin="0,0,0,6">
+                    <Ellipse x:Name="SidebarConnectionDot" Width="7" Height="7"
+                             Fill="#F59E0B" HorizontalAlignment="Center"
+                             ToolTip="Printer connection"/>
+                    <TextBlock x:Name="SidebarConnectionText" Text="—"
+                               Foreground="{DynamicResource SidebarMutedBrush}"
+                               FontSize="8" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
 
-                    <Border Grid.Column="1"
-                            Background="#F1F5F9"
-                            CornerRadius="6"
-                            Padding="10,6"
-                            VerticalAlignment="Center">
-                        <TextBlock Text="CRAFTS &amp; CO · 4777"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Foreground="#475569"/>
-                    </Border>
-                </Grid>
-
-                <WrapPanel Grid.Row="1">
-
-                    <Button x:Name="ScanButton"
-                            Content="Scan devices"
-                            Click="ScanButton_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"/>
-
-                    <Button x:Name="ConnectButton"
-                            Content="Connect"
-                            Click="ConnectButton_Click"
-                            Style="{StaticResource SecondaryButtonStyle}"/>
-
-                    <Button x:Name="DisconnectButton"
-                            Content="Disconnect"
-                            Click="DisconnectButton_Click"
-                            Style="{StaticResource DangerButtonStyle}"/>
-
-                    <Button x:Name="FeedTestButton"
-                            Content="Paper feed test"
-                            Click="FeedTestButton_Click"
-                            Style="{StaticResource SecondaryButtonStyle}"/>
-
-                    <TextBlock Text="Raster transfer:"
-                               VerticalAlignment="Center"
-                               Margin="8,0,6,0"
-                               FontSize="12"
-                               Foreground="{StaticResource MutedBrush}"/>
-
-                    <ComboBox x:Name="TransferModeComboBox"
-                              Width="245"
-                              Height="38"
-                              SelectedIndex="0"
-                              VerticalContentAlignment="Center"
-                              Margin="0,0,8,0">
-                        <ComboBoxItem Content="Fixed 40 ms (baseline)"/>
-                        <ComboBoxItem Content="FF03 paced (experimental)"/>
-                    </ComboBox>
-
-                    <TextBlock Text="Raster encoding:"
-                               VerticalAlignment="Center"
-                               Margin="8,0,6,0"
-                               FontSize="12"
-                               Foreground="{StaticResource MutedBrush}"/>
-
-                    <ComboBox x:Name="RasterEncodingComboBox"
-                              Width="245"
-                              Height="38"
-                              SelectedIndex="0"
-                              VerticalContentAlignment="Center"
-                              Margin="0,0,8,0">
-                        <ComboBoxItem Content="Compressed ZLIB (1 KB window)"/>
-                        <ComboBoxItem Content="Stored ZLIB (old baseline)"/>
-                    </ComboBox>
-
-                    <Button x:Name="ImagePrintTestButton"
-                            Content="Print image test"
-                            Click="ImagePrintTestButton_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"/>
-
-                    <Button x:Name="OpenImagePrintingButton"
-                            Content="Open image studio"
-                            Click="OpenImagePrinting_Click"
-                            Style="{StaticResource PrimaryButtonStyle}"/>
-
-                </WrapPanel>
+                <Button Grid.Row="4" Style="{StaticResource SidebarButton}"
+                        Click="ThemeToggle_Click" ToolTip="Toggle dark / light mode"
+                        HorizontalAlignment="Center">
+                    <ui:SymbolIcon x:Name="ThemeIcon" Symbol="WeatherMoon24" Width="18" Height="18"
+                                   Foreground="{DynamicResource SidebarTextBrush}"/>
+                </Button>
             </Grid>
         </Border>
 
-        <!-- MAIN CONTENT -->
+        <!-- Main -->
+        <Grid Grid.Column="1" Margin="12,10,12,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.85*"/>
-                <ColumnDefinition Width="1.5*"/>
-            </Grid.ColumnDefinitions>
+            <!-- Top bar + Print -->
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Label workspace" FontSize="15" FontWeight="Bold"
+                               Foreground="{DynamicResource InkBrush}"/>
+                    <TextBlock Text="384-dot thermal"
+                               FontSize="10" Foreground="{DynamicResource MutedBrush}" Margin="0,1,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource BadgeBgBrush}" CornerRadius="5"
+                            Padding="8,4" Margin="0,0,8,0" VerticalAlignment="Center">
+                        <TextBlock Text="384" Foreground="{DynamicResource BadgeTextBrush}"
+                                   FontSize="9" FontWeight="Bold"/>
+                    </Border>
+                    <Button x:Name="PrintButton" Click="Print_Click"
+                            Style="{StaticResource PrimaryButton}" Padding="14,7" MinHeight="30">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Print24" Width="14" Height="14"
+                                           Foreground="White" Margin="0,0,6,0"/>
+                            <TextBlock Text="Print" FontSize="12" FontWeight="Bold"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
 
-            <!-- DEVICE LIST -->
-
-            <Border Grid.Column="0"
-                    Style="{StaticResource PanelStyle}"
-                    Padding="12"
-                    Margin="0,0,9,0">
-
+            <!-- Connection strip -->
+            <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="8" Margin="0,0,0,8">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
-                        <TextBlock Text="Available devices"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"/>
-
-                        <TextBlock Text="Select your printer from the list."
-                                   FontSize="11"
-                                   Foreground="{StaticResource MutedBrush}"
-                                   Margin="0,2,0,0"/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*" MinWidth="120" MaxWidth="200"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="Bluetooth24" Width="14" Height="14"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox x:Name="DeviceCombo" Grid.Column="1" Style="{StaticResource FieldCombo}"
+                              DisplayMemberPath="Name"
+                              SelectionChanged="DeviceCombo_SelectionChanged"
+                              VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <Button x:Name="ScanButton" Grid.Column="2" Content="Find"
+                            Style="{StaticResource QuietButton}" Click="ScanButton_Click"
+                            Margin="0,0,4,0" Padding="8,4"/>
+                    <Button x:Name="ConnectButton" Grid.Column="3" Content="Connect"
+                            Style="{StaticResource PrimaryButton}" Click="ConnectButton_Click"
+                            Margin="0,0,8,0" Padding="8,4"/>
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="ConnectionDot" Width="6" Height="6"
+                                 Fill="#F59E0B" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock x:Name="ConnectionText" Text="Ready"
+                                   Foreground="{DynamicResource MutedBrush}" FontSize="10"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="DisconnectButton" Content="×"
+                                Style="{StaticResource DangerButton}" Click="DisconnectButton_Click"
+                                Margin="6,0,0,0" Padding="8,3" MinHeight="24" ToolTip="Disconnect"/>
                     </StackPanel>
+                </Grid>
+            </Border>
 
-                    <ListBox x:Name="DevicesList"
-                             Grid.Row="1"
-                             SelectionMode="Single"
-                             SelectionChanged="DevicesList_SelectionChanged">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
+            <!-- Canvas + inspector -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" MinWidth="280"/>
+                    <ColumnDefinition Width="250" MinWidth="220"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorder}" Margin="0,0,8,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Canvas" FontSize="12" FontWeight="SemiBold"
+                                       VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Style="{StaticResource SecondaryButton}"
+                                        Click="AddText_Click" Margin="0,0,4,0" Padding="8,4">
+                                    <TextBlock Text="+ Text" FontSize="11"/>
+                                </Button>
+                                <Button Style="{StaticResource QuietButton}" Click="AddImage_Click"
+                                        Padding="8,4">
+                                    <TextBlock Text="+ Image" FontSize="11"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Grid.Row="1" Background="{DynamicResource CanvasBgBrush}"
+                                CornerRadius="6" Padding="10">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <Viewbox Stretch="Uniform" StretchDirection="Both"
+                                         MaxWidth="420" MaxHeight="480">
+                                    <Grid x:Name="DesignSurface" Width="384" Height="260"
+                                          Background="White">
+                                        <Canvas x:Name="LabelCanvas" Width="384" Height="260"
+                                                Background="White" ClipToBounds="True"/>
+                                        <Canvas x:Name="SelectionLayer" Width="384" Height="260"
+                                                IsHitTestVisible="False">
+                                            <Rectangle x:Name="SelectionRect" Width="20" Height="20"
+                                                       Stroke="#0D9488" StrokeThickness="2"
+                                                       StrokeDashArray="3,2"
+                                                       Fill="#120D9488"
+                                                       Visibility="Collapsed"/>
+                                        </Canvas>
+                                    </Grid>
+                                </Viewbox>
+                            </ScrollViewer>
+                        </Border>
+
+                        <Grid Grid.Row="2" Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="H" FontSize="9" FontWeight="Bold"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           VerticalAlignment="Center"/>
+                                <Slider x:Name="LabelHeightSlider" Width="110" Minimum="160"
+                                        Maximum="1024" Value="260" TickFrequency="8"
+                                        IsSnapToTickEnabled="False" Margin="6,0,4,0"
+                                        VerticalAlignment="Center"
+                                        ValueChanged="LabelHeightSlider_ValueChanged"/>
+                                <TextBlock x:Name="LabelHeightText" Text="260"
+                                           FontSize="10" Foreground="{DynamicResource InkBrush}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Clear"
+                                    Style="{StaticResource QuietButton}" Click="ClearCanvas_Click"
+                                    Padding="8,3" MinHeight="24"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <!-- Element -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="Element" FontSize="11" FontWeight="SemiBold"
+                                           Margin="0,0,0,6"/>
+                                <TextBlock x:Name="ElementTypeText" Text="Nothing selected"
+                                           Foreground="{DynamicResource MutedBrush}"
+                                           FontSize="10" Margin="0,0,0,4"/>
+                                <TextBlock Text="Content" Style="{StaticResource CompactLabel}"/>
+                                <TextBox x:Name="ElementTextBox" Style="{StaticResource FieldTextBox}"
+                                         TextChanged="ElementTextBox_TextChanged"
+                                         Margin="0,2,0,6" IsEnabled="False"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-
-                                    <TextBlock Grid.Column="0"
-                                               Text="{Binding Name}"
-                                               FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis"
-                                               Margin="0,0,8,0"
-                                               VerticalAlignment="Center"/>
-
-                                    <TextBlock Grid.Column="1"
-                                               Text="{Binding AddressText}"
-                                               FontSize="10"
-                                               Foreground="{StaticResource MutedBrush}"
-                                               Margin="0,0,8,0"
-                                               VerticalAlignment="Center"/>
-
-                                    <TextBlock Grid.Column="2"
-                                               Text="{Binding Rssi, StringFormat='{}{0} dBm'}"
-                                               FontSize="10"
-                                               Foreground="{StaticResource MutedBrush}"
-                                               VerticalAlignment="Center"/>
+                                    <TextBlock Text="Size" Style="{StaticResource CompactLabel}"/>
+                                    <TextBlock x:Name="FontSizeText" Grid.Column="1"
+                                               Text="24" Style="{StaticResource ValueLabel}"/>
                                 </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </Grid>
-            </Border>
-
-            <!-- DIAGNOSTICS LOG -->
-
-            <Border Grid.Column="1"
-                    Style="{StaticResource PanelStyle}"
-                    Margin="9,0,0,0">
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0" Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel>
-                            <TextBlock Text="Diagnostics"
-                                       FontSize="16"
-                                       FontWeight="SemiBold"/>
-
-                            <TextBlock Text="Bluetooth events and printer communication"
-                                       FontSize="12"
-                                       Foreground="{StaticResource MutedBrush}"
-                                       Margin="0,5,0,0"/>
-                        </StackPanel>
-
-                        <Border Grid.Column="1"
-                                Background="#F1F5F9"
-                                CornerRadius="5"
-                                Padding="9,5"
-                                Margin="0,0,8,0"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="LIVE LOG"
-                                       FontSize="10"
-                                       FontWeight="Bold"
-                                       Foreground="#475569"/>
+                                <Slider x:Name="FontSizeSlider" Minimum="10" Maximum="56"
+                                        Value="24" IsEnabled="False"
+                                        ValueChanged="FontSizeSlider_ValueChanged"
+                                        Margin="0,1,0,4"/>
+                                <Button x:Name="DeleteElementButton" Content="Delete"
+                                        Style="{StaticResource DangerButton}"
+                                        Click="DeleteElement_Click" IsEnabled="False"
+                                        HorizontalAlignment="Left" Padding="8,3"/>
+                            </StackPanel>
                         </Border>
 
-                        <Button Grid.Column="2"
-                                x:Name="SaveLogButton"
-                                Content="Save LOG"
-                                Click="SaveLogButton_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Padding="13,7"
-                                MinHeight="32"
-                                Margin="0"
-                                VerticalAlignment="Center"/>
-                    </Grid>
+                        <!-- Paper -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,6">
+                            <StackPanel>
+                                <TextBlock Text="Paper" FontSize="11" FontWeight="SemiBold"
+                                           Margin="0,0,0,6"/>
+                                <ComboBox x:Name="PaperStockCombo" Style="{StaticResource FieldCombo}"
+                                          SelectedIndex="0"
+                                          SelectionChanged="PaperStockCombo_SelectionChanged"
+                                          Margin="0,0,0,6">
+                                    <ComboBoxItem Content="Continuous"/>
+                                    <ComboBoxItem Content="Die-cut labels"/>
+                                </ComboBox>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,3,0">
+                                        <TextBlock Text="Top off." Style="{StaticResource CompactLabel}"/>
+                                        <TextBox x:Name="TopOffsetBox" Text="0"
+                                                 Style="{StaticResource FieldTextBox}" Margin="0,2,0,4"
+                                                 LostFocus="CalibrationValue_LostFocus"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="3,0,0,0">
+                                        <TextBlock Text="After" Style="{StaticResource CompactLabel}"/>
+                                        <TextBox x:Name="AfterFeedBox" Text="0"
+                                                 Style="{StaticResource FieldTextBox}" Margin="0,2,0,4"
+                                                 LostFocus="CalibrationValue_LostFocus"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="Pitch" Style="{StaticResource CompactLabel}"/>
+                                <TextBox x:Name="PitchBox" Text="0"
+                                         Style="{StaticResource FieldTextBox}" Margin="0,2,0,4"
+                                         LostFocus="CalibrationValue_LostFocus"/>
+                                <Button x:Name="FeedCalibrationButton" Content="Feed 80"
+                                        Style="{StaticResource QuietButton}"
+                                        Click="FeedCalibration_Click"
+                                        HorizontalAlignment="Left" Padding="8,3"/>
+                            </StackPanel>
+                        </Border>
 
-                    <TextBox x:Name="LogBox"
-                             Grid.Row="1"
-                             IsReadOnly="True"
-                             AcceptsReturn="True"
-                             TextWrapping="NoWrap"
-                             VerticalScrollBarVisibility="Auto"
-                             HorizontalScrollBarVisibility="Auto"
-                             Background="#111827"
-                             Foreground="#D1FAE5"
-                             BorderThickness="0"
-                             Padding="12"
-                             FontFamily="Consolas"
-                             FontSize="11"
-                             CaretBrush="White"
-                             IsUndoEnabled="False"/>
-                </Grid>
-            </Border>
+                        <!-- Processing -->
+                        <Border Style="{StaticResource CardBorder}">
+                            <StackPanel>
+                                <TextBlock Text="Processing" FontSize="11" FontWeight="SemiBold"
+                                           Margin="0,0,0,6"/>
+                                <ComboBox x:Name="DitherCombo" Style="{StaticResource FieldCombo}"
+                                          SelectedIndex="0" Margin="0,0,0,6">
+                                    <ComboBoxItem Content="Floyd–Steinberg"/>
+                                    <ComboBoxItem Content="Ordered 4×4"/>
+                                    <ComboBoxItem Content="Threshold"/>
+                                </ComboBox>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Threshold" Style="{StaticResource CompactLabel}"/>
+                                    <TextBlock x:Name="ThresholdValue" Grid.Column="1"
+                                               Text="160" Style="{StaticResource ValueLabel}"/>
+                                </Grid>
+                                <Slider x:Name="ThresholdSlider" Minimum="32" Maximum="224"
+                                        Value="160" Margin="0,0,0,5"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Contrast" Style="{StaticResource CompactLabel}"/>
+                                    <TextBlock x:Name="ContrastValue" Grid.Column="1"
+                                               Text="1.00×" Style="{StaticResource ValueLabel}"/>
+                                </Grid>
+                                <Slider x:Name="ContrastSlider" Minimum="0.5" Maximum="2.5"
+                                        Value="1.0" Margin="0,0,0,5"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Brightness" Style="{StaticResource CompactLabel}"/>
+                                    <TextBlock x:Name="BrightnessValue" Grid.Column="1"
+                                               Text="0.00" Style="{StaticResource ValueLabel}"/>
+                                </Grid>
+                                <Slider x:Name="BrightnessSlider" Minimum="-0.5" Maximum="0.5"
+                                        Value="0" Margin="0,0,0,5"/>
+
+                                <CheckBox x:Name="InvertCheck" Content="Invert"
+                                          FontSize="10" Margin="0,0,0,6"
+                                          Foreground="{DynamicResource InkBrush}"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Copies" Style="{StaticResource CompactLabel}"
+                                               VerticalAlignment="Center"/>
+                                    <TextBox x:Name="CopiesBox" Grid.Column="1" Text="1"
+                                             Style="{StaticResource FieldTextBox}"
+                                             HorizontalContentAlignment="Center"/>
+                                </Grid>
+
+                                <ProgressBar x:Name="BusyBar" Height="2" IsIndeterminate="True"
+                                             Visibility="Collapsed" Margin="0,8,0,0"/>
+                                <TextBlock x:Name="StatusText"
+                                           Text="Ready."
+                                           TextWrapping="Wrap" FontSize="9"
+                                           Foreground="{DynamicResource MutedBrush}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <TextBlock Grid.Row="3" Text="Fichero Studio · Crafts &amp; Co 4777 · 384 dots"
+                       Foreground="{DynamicResource SubtleBrush}" FontSize="9"
+                       Margin="0,6,0,0" HorizontalAlignment="Left"/>
         </Grid>
-
-        <!-- FOOTER -->
-
-        <Grid Grid.Row="3" Margin="0,16,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <TextBlock Text="Phase 2: BLE diagnostics + raster image printing."
-                       FontSize="11"
-                       Foreground="{StaticResource MutedBrush}"
-                       VerticalAlignment="Center"/>
-
-            <TextBlock Grid.Column="1"
-                       Text="Crafts &amp; Co 4777 · FW V1.08"
-                       FontSize="11"
-                       Foreground="{StaticResource MutedBrush}"
-                       VerticalAlignment="Center"/>
-        </Grid>
-
     </Grid>
 </Window>
